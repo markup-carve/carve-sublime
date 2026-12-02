@@ -102,6 +102,20 @@ Body.
 # ^^^ punctuation.definition.div.carve
 #    ^^^ entity.name.type.div.carve
 
+> :::foo{.k}
+#    ^^^ entity.name.type.div.carve
+#       ^^^^ -entity.name.type.div.carve
+
+> :::[x]
+# ^^^ -punctuation.definition.div.carve
+
+The engine reads a name up to the first character that cannot be in one.
+
+:::note!
+#  ^^^^ entity.name.type.admonition.carve
+Body.
+:::
+
 A title, a label or a sigil needs the space.
 
 :::[x]

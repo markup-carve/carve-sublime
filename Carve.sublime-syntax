@@ -2995,7 +2995,7 @@ contexts:
       set: [quote-dl-next-line, quote-line]
     - match: '(?=\|.*\|[ \t]*$)'
       set: quote-table-row
-    - match: '(:::+)(?:({{div_name}})| +([^\s{]+))?(?=[-0-9A-Za-z_ \t]|$)'
+    - match: '(:::+)(?:((?>{{div_name}}))|(?: +([^\s{]+))?(?=[ \t]|$))'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
