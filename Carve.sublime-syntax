@@ -72,6 +72,14 @@ variables:
   snippet_use_glued: '(?:\{ *{{snippet_use_part}}(?: +{{snippet_use_part}})* *\})*'
   # `\{{` is escaped text.
   snippet_use: '(?<!^\\)(?<![^\\]\\)\{\{ +\${{snippet_name}} +\}\}'
+  # An inline or leaf extension name (C2-I-094): no trailing `-` or `_`.
+  ext_name: '(?:[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9])?|_[A-Za-z0-9_-]*[A-Za-z0-9])'
+  # A leaf extension label, brackets nested three deep as in `link_label`.
+  leaf_label: '\[(?>\\.|`[^`\n]*`|[^\[\]\\\n]|\[(?>\\.|`[^`\n]*`|[^\[\]\\\n]|\[(?>\\.|`[^`\n]*`|[^\[\]\\\n])*\])*\])*\]'
+  # A whole leaf extension line from `::` on (C2-B-238).
+  leaf_line: '::{{ext_name}}{{leaf_label}}(?:\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})*[ \t]*$'
+  # A div name glued to its colon run (C2-B-119).
+  div_name: '[-0-9A-Za-z_]+'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -275,6 +283,7 @@ contexts:
     - include: captions
     - include: lists
     - include: definitions
+    - include: leaf-extensions
     - include: attribute-line-above-use
     - match: '^(?=[^ \t\n])(?![ \t]*\{[^\n]*\}[ \t]*$|!\[|\$\$`)'
       push: paragraph
@@ -2578,7 +2587,7 @@ contexts:
   # a multi-line region is what it would take here too, and is not part of this
   # change.
   figure-groups:
-    - match: '^[ \t]*(?=(:::+) +figure[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) *figure[ \t]*$)'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -2586,7 +2595,7 @@ contexts:
         1: punctuation.definition.div.carve
 
   figure-group-container:
-    - match: '(:::+) +(figure)[ \t]*$'
+    - match: '(:::+) *(figure)[ \t]*$'
       scope: markup.other.figure-group.carve
       captures:
         1: punctuation.definition.figure-group.carve
@@ -2691,31 +2700,16 @@ contexts:
     # came back `entity.name.type.div.carve`, so nothing on this surface could
     # tell `::: note` from `::: mydiv`. Tried first; a name outside the eight
     # falls through to the generic rule below unchanged.
-    - match: '^[ \t]*(?=(:::+) +(?:note|tip|warning|danger|info|success|example|quote)(?:[ \t]|$))'
+    - match: '^[ \t]*(?=(:::+) *(?:note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_]))'
       embed: admonition-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
         0: markup.other.div.carve
         1: punctuation.definition.div.carve
-    # THE SEPARATOR IS A SPACE RUN, NEVER A TAB AND NEVER NOTHING (grammar.ebnf
-    # PART 7, MARKER SEPARATORS; corpus 254 and 255). `:::note`,
-    # `:::<TAB>note`, `:::|` and `:::<TAB>[l]` all render as a paragraph, and
-    # this rule used `\s*` at both slots, so it coloured every one of them as
-    # an opener - the over-colouring `figure-groups` above names and leaves to
-    # this rule. The admonition rule beside it already spells the separator
-    # ` +`; this is the same rule at the generic slot.
-    #
-    # A tab belongs at the START of a line and nowhere else on one. THE
-    # LOOKAHEAD is what makes the optional type token safe: without it a glued
-    # `:::note` still matched the fence alone and pushed. What may follow the
-    # fence is end of line, a space-separated type token, or a `[label]` glued
-    # or space-separated - `:::[l]` does open a div, measured, and it is the
-    # one slot that takes no separator at all.
-    #
-    # The fenced block quote is why this was looked at: `::: >` (carve#1718)
-    # reaches this context the way `::: |` does, and its `>` is an ordinary
-    # type token here.
-    - match: '^[ \t]*(?=(:::+)(?: +[^\s{]+)?(?:[ \t]*$| *["\[]))'
+    # A name is glued to the run (`:::note`) or follows spaces; a title, a
+    # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
+    # text (C2-B-119, C2-B-196). A tab is never a separator.
+    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])))'
       embed: div-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -2723,17 +2717,18 @@ contexts:
         1: punctuation.definition.div.carve
 
   admonition-container:
-    - match: '(:::+) +(note|tip|warning|danger|info|success|example|quote)(?=[ \t]|$)'
+    - match: '(:::+) *(note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_])'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.admonition.carve
       set: [container-body, admonition-opener]
 
   div-container:
-    - match: '(:::+)(?: +([^\s{]+))?(?=[ \t]*$| *["\[])'
+    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[]))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
+        3: entity.name.type.div.carve
       set: [container-body, div-opener]
 
   admonition-opener:
@@ -2981,6 +2976,8 @@ contexts:
     - match: '(>)(?= |$)[ ]?'
       captures:
         1: punctuation.definition.quote.carve
+    - match: '(?={{leaf_line}})'
+      set: [quote-line, leaf-extension]
     - match: '(#{1,6})( +)(?![ \t]*$)'
       captures:
         1: punctuation.definition.heading.carve
@@ -2998,10 +2995,11 @@ contexts:
       set: [quote-dl-next-line, quote-line]
     - match: '(?=\|.*\|[ \t]*$)'
       set: quote-table-row
-    - match: '(:::+)(?: +([^\s{]+))?'
+    - match: '(:::+)(?:({{div_name}})| +([^\s{]+))?(?=[-0-9A-Za-z_ \t]|$)'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
+        3: entity.name.type.div.carve
       set: quote-line
     - match: '(?=\S|$)'
       set: quote-line
@@ -3065,7 +3063,7 @@ contexts:
         2: punctuation.definition.list.begin.carve
         3: constant.language.task-list.carve
         4: markup.list.continuation.carve punctuation.definition.list.continuation.carve
-      push: item-next-line
+      push: [item-next-line, item-leaf-extension]
     # The BARE DOT is a marker on its own (carve#472): `.` continues an
     # ordered sequence, and is the only marker allowed to drop its value.
     #
@@ -3086,7 +3084,7 @@ contexts:
       captures:
         2: punctuation.definition.list.begin.carve
         3: markup.list.continuation.carve punctuation.definition.list.continuation.carve
-      push: item-next-line
+      push: [item-next-line, item-leaf-extension]
     - match: '^([ \t]*)(::) +(?![ \t]*$)'
       scope: markup.list.definition.term.carve
       captures:
@@ -3102,6 +3100,13 @@ contexts:
 
   # The rest of an item's line, then one look at the next line: a `+` at the
   # item's own column is its marker (`\1` is the item's indentation).
+  # A leaf extension line may open an item's content (C2-B-239).
+  item-leaf-extension:
+    - match: '(?={{leaf_line}})'
+      set: leaf-extension
+    - match: '(?=\S|$)'
+      pop: true
+
   item-next-line:
     - match: '^(?!\1(?!))'
       pop: true
@@ -3880,9 +3885,50 @@ contexts:
         2: markup.underline.link.carve
         3: punctuation.definition.link.carve
 
+  # ----- Leaf extension lines ( ::name[label]{attrs} ) -----
+  # A one-line block, not an interrupter (C2-B-238, C2-B-239).
+  leaf-extensions:
+    - match: '^[ \t]*(?={{leaf_line}})'
+      push: leaf-extension
+
+  leaf-extension:
+    - meta_scope: meta.extension.leaf.carve
+    - match: '(::)({{ext_name}})(\[)'
+      captures:
+        1: punctuation.definition.extension.carve
+        2: entity.name.function.extension.carve
+        3: punctuation.definition.extension.carve
+      set: leaf-extension-label
+
+  leaf-extension-label:
+    - meta_scope: meta.extension.leaf.carve
+    - meta_content_scope: string.unquoted.extension.carve
+    - match: '\\.'
+    - match: '`[^`\n]*`'
+    - match: '\['
+      push: leaf-extension-bracket
+    - match: '\]'
+      scope: punctuation.definition.extension.carve
+      set: leaf-extension-tail
+
+  leaf-extension-bracket:
+    - match: '\\.'
+    - match: '`[^`\n]*`'
+    - match: '\['
+      push: leaf-extension-bracket
+    - match: '\]'
+      pop: true
+
+  leaf-extension-tail:
+    - meta_scope: meta.extension.leaf.carve
+    - match: '$'
+      pop: true
+    - include: attributes
+
   # ----- Inline extensions ( :name[content]{attrs} ) -----
+  # Never directly behind a colon unless it is escaped (C2-I-129).
   extension-inline:
-    - match: '(:)([a-zA-Z][\w-]*)(\[)([^\]]*)(\])(\{[^}]*\})?'
+    - match: '(?:(?<![\p{L}\p{N}:])|(?<=\\:))(:)({{ext_name}})(\[)([^\]]*)(\])(\{[^}]*\})?'
       scope: meta.extension.inline.carve
       captures:
         1: punctuation.definition.extension.carve
