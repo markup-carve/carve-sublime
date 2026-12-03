@@ -15,11 +15,13 @@ The syntax reads Carve 0.2.
 
 - Replace the 0.1 syntax and its test cases with the Carve 0.2 syntax under the usual `Carve` name and `.crv` extension. Remove 0.1 Package Control upgrade messages (#96, #98, #99).
 - `+` is text, breaks are star runs only, fences are backticks only, and bare underline, strike and highlight, the substitution, glued alignment and GFM separator rows are no longer highlighted: Carve 0.2 reads them as text (#96).
+- The render builds run `carve render` and the import command runs `carve import`, the Carve 0.2 commands. A 0.1 CLI no longer works for them (#119).
 
 ### Fixes
 
 - An uppercase letter or roman dot marker with one space stays text, so `J. R. R. Tolkien` at the start of a paragraph is no list item (#97).
 - Lint build findings from the Carve 0.2 CLI are clickable again: the build matches its `path:line:col:` output (#101).
+- **Carve: Go to Cross-Reference Target** finds `=` headings (#119).
 
 ### Improvements
 

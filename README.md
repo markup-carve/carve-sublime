@@ -15,6 +15,8 @@ In Package Control, run **Install Package** and select **Carve**.
 
 Open a `.crv` file; Sublime selects the Carve syntax automatically.
 
+The render builds and the import command need the Carve 0.2 command line (`npm install -g @markup-carve/carve`). They do not work with a 0.1 `carve`.
+
 ## Documentation
 
 - [Carve documentation](https://markup-carve.github.io/carve/)
