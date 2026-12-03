@@ -29,7 +29,7 @@ SETTINGS_FILE = "Carve.sublime-settings"
 # `{#id}` on a block-attribute line, and the id slug carve derives from a
 # heading when none is given.
 ATTR_ID_RE = re.compile(r"\{[^}\n]*#([^\s}]+)[^}\n]*\}")
-HEADING_RE = re.compile(r"^(#{1,6}|={1,6})\s+(.+?)\s*$")
+HEADING_RE = re.compile(r"^\s*(#{1,6}|={1,6})\s+(.+?)\s*$")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 
 IMPORT_FORMATS = {
@@ -81,7 +81,10 @@ def heading_ids(view):
     pending_id = None
     for row, line in enumerate(lines):
         heading = HEADING_RE.match(line)
-        if heading:
+        # The syntax knows which heading-shaped lines are text.
+        if heading and view.match_selector(
+            view.text_point(row, heading.start(1)), "punctuation.definition.heading.carve"
+        ):
             if pending_id is not None:
                 ids.setdefault(pending_id, row)
                 pending_id = None

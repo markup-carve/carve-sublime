@@ -29,8 +29,18 @@ def build_variants():
 
 
 class FakeView:
-    def __init__(self, text):
+    """A view whose heading markers stand at the (row, column) pairs given."""
+
+    def __init__(self, text, headings):
         self.text = text
+        self.headings = headings
+
+    def text_point(self, row, col):
+        return (row, col)
+
+    def match_selector(self, point, selector):
+        assert selector == "punctuation.definition.heading.carve"
+        return point in self.headings
 
     def size(self):
         return len(self.text)
@@ -58,7 +68,8 @@ class Commands(unittest.TestCase):
         self.assertIn("(carve import)", captions["carve_import"])
 
     def test_crossrefs_reach_both_heading_spellings(self):
-        view = FakeView("= First one\n\n{#own}\n== Second\n\n# Third\n\n======= no\n")
+        text = "= First one\n\n{#own}\n== Second\n\n # Third\n\ntext\n= no\n"
+        view = FakeView(text, {(0, 0), (3, 0), (5, 1)})
         with mock.patch.object(carve.sublime, "Region", lambda a, b: (a, b), create=True):
             ids = carve.heading_ids(view)
         self.assertEqual(ids, {"First-one": 0, "own": 3, "Second": 3, "Third": 5})
