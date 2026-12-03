@@ -54,14 +54,14 @@ jobs:
       - name: The vendored fence-language table still matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: 558680dd08616f3bb30a83d069e114b6ca899cde
+          CARVE_GRAMMARS_REV: 89b0aeef324a6a189c05652b5e285023ca80ace8
 
   lint_build:
     name: Lint build include root
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CARVE_JS_REV: a5a7bbd2c474873b82c3cc01bda2e6948adb3473
+      CARVE_JS_REV: 33741febd8dfae2c97ebb780d69732b7811987c1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
