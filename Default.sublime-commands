@@ -8,7 +8,7 @@
 		"command": "carve_format"
 	},
 	{
-		"caption": "Carve: Import Markdown/HTML as .crv (carve migrate)",
+		"caption": "Carve: Import Markdown/HTML as .crv (carve import)",
 		"command": "carve_import"
 	}
 ]

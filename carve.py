@@ -29,12 +29,12 @@ SETTINGS_FILE = "Carve.sublime-settings"
 # `{#id}` on a block-attribute line, and the id slug carve derives from a
 # heading when none is given.
 ATTR_ID_RE = re.compile(r"\{[^}\n]*#([^\s}]+)[^}\n]*\}")
-HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+HEADING_RE = re.compile(r"^(#{1,6}|={1,6})\s+(.+?)\s*$")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 
 IMPORT_FORMATS = {
-    ".md": "markdown",
-    ".markdown": "markdown",
+    ".md": "gfm",
+    ".markdown": "gfm",
     ".html": "html",
     ".htm": "html",
 }
@@ -187,14 +187,14 @@ class CarveFormatOnSave(sublime_plugin.EventListener):
 
 
 def import_format(path):
-    """The `carve migrate --from` format for a path, or None."""
+    """The `carve import --from` format for a path, or None."""
     if not path:
         return None
     return IMPORT_FORMATS.get(os.path.splitext(path)[1].lower())
 
 
 class CarveImportCommand(sublime_plugin.WindowCommand):
-    """Convert a Markdown or HTML file to a sibling .crv via `carve migrate`.
+    """Convert a Markdown or HTML file to a sibling .crv via `carve import`.
 
     Reads the file on disk, so unsaved edits in an open buffer are not included.
     """
@@ -219,7 +219,7 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
     def convert(self, binary, fmt, source, target):
         try:
             proc = subprocess.Popen(
-                carve_command(binary) + ["migrate", "--from", fmt, source],
+                carve_command(binary) + ["import", "--from", fmt, source],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 cwd=os.path.dirname(source) or None,
@@ -235,16 +235,16 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             return
         except subprocess.TimeoutExpired:
             proc.kill()
-            sublime.error_message("Carve: 'carve migrate' timed out")
+            sublime.error_message("Carve: 'carve import' timed out")
             return
 
         if proc.returncode != 0:
             sublime.error_message(
-                "Carve: 'carve migrate' failed\n\n%s" % err.decode("utf-8", "replace").strip()
+                "Carve: 'carve import' failed\n\n%s" % err.decode("utf-8", "replace").strip()
             )
             return
         if not out.strip():
-            sublime.error_message("Carve: 'carve migrate' produced no output")
+            sublime.error_message("Carve: 'carve import' produced no output")
             return
 
         with open(target, "wb") as handle:

@@ -1,5 +1,5 @@
 {
-	// Requires the `carve` CLI on PATH:
+	// Requires the Carve 0.2 `carve` CLI on PATH:
 	//   npm install -g @markup-carve/carve   (or cargo install carve-lang)
 	// Default (ctrl+b / cmd+b) lints the current file and the files it
 	// includes (see "carve_lint_include_root"); results are clickable because
@@ -33,17 +33,17 @@
 		{
 			"name": "Render HTML to stdout",
 			"target": "exec",
-			"shell_cmd": "carve --html \"$file\""
+			"shell_cmd": "carve render \"$file\""
 		},
 		{
 			"name": "Render HTML to file",
 			"target": "exec",
-			"shell_cmd": "carve --html \"$file\" > \"${file_base_name}.html\""
+			"shell_cmd": "carve render \"$file\" > \"${file_base_name}.html\""
 		},
 		{
 			"name": "Render ANSI preview",
 			"target": "exec",
-			"shell_cmd": "carve --ansi \"$file\""
+			"shell_cmd": "carve render --to ansi \"$file\""
 		}
 	]
 }
