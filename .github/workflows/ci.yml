@@ -60,7 +60,6 @@ jobs:
     name: Lint build include root
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
