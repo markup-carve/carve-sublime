@@ -9,6 +9,8 @@ Releases before 0.1.8 are described on the
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 The syntax reads Carve 0.2.
 
 ### Breaking
@@ -29,6 +31,8 @@ The syntax reads Carve 0.2.
 - Mention and tag names follow the 0.2 word-edge rule, headings and captions continue on their indented lines, and link and abbreviation definitions keep their indented tail lines (#111).
 - Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) are highlighted (#117).
 - Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#118).
+
+**Full Changelog**: https://github.com/markup-carve/sublime-carve/compare/0.1.13...0.2.0
 
 ## [0.1.13] - 2026-11-12
 

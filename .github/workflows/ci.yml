@@ -54,14 +54,12 @@ jobs:
       - name: The vendored fence-language table still matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: 39ab02755c327ed21eaf00dbd85abde47859664a
+          CARVE_GRAMMARS_REV: v0.2.0
 
   lint_build:
     name: Lint build include root
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CARVE_JS_REV: c09f4250a541ad80d8aff0028860c839b2504006
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -70,28 +68,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      # The Carve 0.2 CLI, which has `lint --include-root`, built from carve-js
-      # main at a pinned commit, and a 0.1 CLI from before the flag, so both
-      # the include chain and the fallback run against a real carve.
-      - name: Build the Carve 0.2 CLI and install an older one
+      # Use the published Carve 0.2 CLI with `lint --include-root` and a
+      # 0.1 CLI from before the flag. Both include handling and fallback
+      # run against a real carve.
+      - name: Install the Carve 0.2 CLI and an older one
         run: |
-          git init --quiet "$RUNNER_TEMP/carve-js"
-          cd "$RUNNER_TEMP/carve-js"
-          git fetch --quiet --depth 1 https://github.com/markup-carve/carve-js "$CARVE_JS_REV"
-          git checkout --quiet FETCH_HEAD
-          npm ci --ignore-scripts
-          npm run build
-          mkdir -p "$RUNNER_TEMP/carve-new"
-          ln -s "$PWD/dist/cli.js" "$RUNNER_TEMP/carve-new/carve"
+          npm install --prefix "$RUNNER_TEMP/carve-new" @markup-carve/carve@0.2.0
           npm install --prefix "$RUNNER_TEMP/carve-old" @markup-carve/carve@0.1.12
       - name: Run the lint build tests
         env:
-          CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/carve
+          CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/node_modules/.bin/carve
           CARVE_LINT_OLD: ${{ runner.temp }}/carve-old/node_modules/.bin/carve
         run: python3 -B tests/test_lint_include_root.py -v
       - name: Run the render build and import tests
         env:
-          CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/carve
+          CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/node_modules/.bin/carve
         run: python3 -B tests/test_cli_commands.py -v
 
   validate:
