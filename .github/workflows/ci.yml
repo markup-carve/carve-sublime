@@ -54,14 +54,14 @@ jobs:
       - name: The vendored fence-language table still matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: 558680dd08616f3bb30a83d069e114b6ca899cde
+          CARVE_GRAMMARS_REV: 39ab02755c327ed21eaf00dbd85abde47859664a
 
   lint_build:
     name: Lint build include root
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CARVE_JS_REV: a5a7bbd2c474873b82c3cc01bda2e6948adb3473
+      CARVE_JS_REV: c09f4250a541ad80d8aff0028860c839b2504006
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -89,6 +89,10 @@ jobs:
           CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/carve
           CARVE_LINT_OLD: ${{ runner.temp }}/carve-old/node_modules/.bin/carve
         run: python3 -B tests/test_lint_include_root.py -v
+      - name: Run the render build and import tests
+        env:
+          CARVE_LINT_NEW: ${{ runner.temp }}/carve-new/carve
+        run: python3 -B tests/test_cli_commands.py -v
 
   validate:
     name: Validate Sublime syntax YAML

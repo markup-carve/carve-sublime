@@ -15,18 +15,22 @@ The syntax reads Carve 0.2.
 
 ### Breaking
 
-- Replace the 0.1 syntax and its test cases with the Carve 0.2 syntax under the usual `Carve` name and `.crv` extension. Remove 0.1 Package Control upgrade messages (#96, #98).
+- Replace the 0.1 syntax and its test cases with the Carve 0.2 syntax under the usual `Carve` name and `.crv` extension. Remove 0.1 Package Control upgrade messages (#96, #98, #99).
 - `+` is text, breaks are star runs only, fences are backticks only, and bare underline, strike and highlight, the substitution, glued alignment and GFM separator rows are no longer highlighted: Carve 0.2 reads them as text (#96).
+- The render builds run `carve render` and the import command runs `carve import`, the Carve 0.2 commands. A 0.1 CLI no longer works for them (#119).
 
 ### Fixes
 
 - An uppercase letter or roman dot marker with one space stays text, so `J. R. R. Tolkien` at the start of a paragraph is no list item (#97).
 - Lint build findings from the Carve 0.2 CLI are clickable again: the build matches its `path:line:col:` output (#101).
+- **Carve: Go to Cross-Reference Target** finds `=` headings (#119).
 
 ### Improvements
 
 - A typed metadata block after line 1 is highlighted when a blank line or attribute lines stand directly above it (#111).
 - Mention and tag names follow the 0.2 word-edge rule, headings and captions continue on their indented lines, and link and abbreviation definitions keep their indented tail lines (#111).
+- Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) are highlighted (#117).
+- Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#118).
 
 **Full Changelog**: https://github.com/markup-carve/sublime-carve/compare/0.1.13...0.2.0
 

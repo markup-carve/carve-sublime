@@ -1,0 +1,139 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+# Leaf extension lines (C2-B-238, C2-B-239), glued div names (C2-B-119) and
+# inline extension names (C2-I-094, C2-I-129).
+
+::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}
+# <- meta.extension.leaf.carve punctuation.definition.extension.carve
+#^ punctuation.definition.extension.carve
+# ^^^^^^^ entity.name.function.extension.carve
+#        ^ punctuation.definition.extension.carve
+#         ^^^^^^^^^^^ string.unquoted.extension.carve
+#                    ^ punctuation.definition.extension.carve
+#                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ meta.extension.leaf.carve meta.attributes.carve
+
+::embed[]
+#^^^^^^^^ meta.extension.leaf.carve
+
+::youtube[a [b] `]`]   
+#                  ^ punctuation.definition.extension.carve
+
+::_a[b]{.c}{#d}
+# ^^ entity.name.function.extension.carve
+#      ^^^^^^^^ meta.extension.leaf.carve meta.attributes.carve
+
+Below paragraph text it is a lazy line.
+::a[x]
+# <- -meta.extension
+#^^^^^ -meta.extension
+
+::a[x] y
+# <- -meta.extension
+
+::a[b] {.c}
+# <- -meta.extension
+
+::x-[a]
+# <- -meta.extension
+
+:: term
+# <- punctuation.definition.list.begin.carve
+#^^^^^^ -meta.extension
+
+> ::q[r]
+#^^^^^^^ markup.quote.carve
+# ^^^^^^ meta.extension.leaf.carve
+
+- ::q[s]
+# ^^^^^^ meta.extension.leaf.carve
+
+- [ ] ::q[t]
+#     ^^^^^^ meta.extension.leaf.carve
+
+1. ::q[u]
+#  ^^^^^^ meta.extension.leaf.carve
+
+- item text ::q[v]
+#           ^^^^^^ -meta.extension
+
+std::vec[0] and \::name[x] and :a-[x] and :_[x] and a:b[x]
+#   ^^^^^^^ -meta.extension
+#                 ^^^^^^^^ meta.extension.inline.carve
+#                              ^^^^^^ -meta.extension
+#                                         ^^^^^ -meta.extension
+#                                                    ^^^^^ -meta.extension
+
+:a_b[x] and :_x[y] and :e[x]{}
+# <- meta.extension.inline.carve
+#           ^^^^^^ meta.extension.inline.carve
+#                      ^^^^^^^ meta.extension.inline.carve
+
+:::note
+# <- punctuation.definition.div.carve
+#  ^^^^ entity.name.type.admonition.carve
+Body.
+:::
+# <- punctuation.definition.div.carve
+
+:::note{.k}
+#  ^^^^ entity.name.type.admonition.carve
+#      ^^^^ meta.attributes.carve
+Body.
+:::
+
+::::warning "T"
+#   ^^^^^^^ entity.name.type.admonition.carve
+#           ^^^ string.quoted.double.div-title.carve
+Body.
+::::
+# <- punctuation.definition.div.carve
+
+:::notes
+#  ^^^^^ entity.name.type.div.carve
+Body.
+:::
+
+:::figure
+#  ^^^^^^ entity.name.type.figure-group.carve
+![a](b.png)
+:::
+
+> :::tip
+# ^^^ punctuation.definition.div.carve
+#    ^^^ entity.name.type.div.carve
+
+> :::foo{.k}
+#    ^^^ entity.name.type.div.carve
+#       ^^^^ -entity.name.type.div.carve
+
+> :::[x]
+# ^^^ -punctuation.definition.div.carve
+
+The engine reads a name up to the first character that cannot be in one.
+
+:::note!
+#  ^^^^ entity.name.type.admonition.carve
+Body.
+:::
+
+A title, a label or a sigil needs the space.
+
+:::[x]
+# <- -punctuation.definition.div.carve
+
+:::"T"
+# <- -punctuation.definition.div.carve
+
+:::>
+# <- -punctuation.definition.div.carve
+
+:::|
+# <- -punctuation.definition.div.carve
+
+:::	note
+# <- -punctuation.definition.div.carve
+
+::: "T"
+# <- punctuation.definition.div.carve
+Body.
+:::
