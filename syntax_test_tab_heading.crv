@@ -1,0 +1,21 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+	= H
+     x
+#    ^ markup.heading.carve
+
+	= H
+    x
+#   ^ -markup.heading.carve
+
+	= H
+	x
+# ^ -markup.heading.carve
+
+	= H
+ 	 x
+#   ^ markup.heading.carve
+
+	= H
+ 	x
+#  ^ -markup.heading.carve

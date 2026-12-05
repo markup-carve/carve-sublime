@@ -512,6 +512,11 @@ contexts:
         1: punctuation.definition.thematic-break.carve
 
   headings:
+    - match: '^(\t)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      push: [caption-literal-after, heading-line-tab]
     - match: '^([ \t]*)(#{1,6}|={1,6})( +)(?![ \t]*$)'
       scope: markup.heading.carve
       captures:
@@ -528,6 +533,22 @@ contexts:
     - include: line-verbatim
     - include: trailing-comment
     - include: inline
+
+  # A single leading tab ends at column 4. A five-space follower is past
+  # that marker even though it has no byte prefix in common with the tab.
+  heading-line-tab:
+    - meta_scope: markup.heading.carve
+    - meta_content_scope: entity.name.section.carve
+    - include: label-lines-tab
+    - include: line-verbatim
+    - include: trailing-comment
+    - include: inline
+
+  label-lines-tab:
+    - match: '^[ \t]*%%(?!%)(?![ \t]*#(?:region|endregion)\b).*$'
+      scope: comment.line.percent.carve
+    - match: '^(?!(?: {4,}| {0,3}\t)[ \t]+\S)|^(?={{block_interrupt}})'
+      pop: true
 
   # The lines below a label's marker line (C2-B-234); `\1` is the indent
   # before the marker, captured by the rule that pushed the label.
